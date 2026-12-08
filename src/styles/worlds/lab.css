@@ -1,0 +1,98 @@
+/* Keep the same headline between the two beats and clear both test bays. */
+[data-theme='lab'] .step-12 {
+  top: 4.6vh;
+  gap: 0.55vh;
+}
+
+[data-theme='lab'] .step-12 h2 {
+  margin-bottom: 0;
+  font-size: calc(var(--fs-h2) * 0.91);
+}
+
+[data-theme='lab'] .step-12 > .dim,
+[data-theme='lab'] .step-12 > .line {
+  font-size: calc(var(--fs-body) * 0.78);
+}
+
+[data-theme='lab'] .step-12 .missions {
+  display: grid;
+  justify-items: center;
+  gap: 0;
+  margin-top: 0.5vh;
+  font-size: calc(var(--fs-body) * 0.78);
+}
+
+[data-theme='lab'] .step-12 .missions li {
+  grid-area: 1 / 1;
+}
+
+[data-theme='lab'].lab-crash .step-12 .missions {
+  max-width: 88vw;
+  row-gap: 0.3vh;
+}
+
+[data-theme='lab'].lab-crash .step-12 .missions li {
+  grid-area: auto;
+  text-wrap: balance;
+}
+
+[data-theme='lab'] .step-12 .split-labels {
+  bottom: 5vh;
+  font-size: clamp(16px, min(3.5vh, 2.05vw), 60px);
+  font-weight: 620;
+  letter-spacing: 0.045em;
+  text-wrap: balance;
+  text-shadow: 0 0 1.1vh #070e16;
+}
+
+[data-theme='lab'] .step-13 .strong {
+  text-wrap: balance;
+}
+
+.film-legend {
+  display: none;
+  position: absolute;
+  inset: auto auto 5.5vh 4.5vw;
+  width: 43vw;
+  justify-content: space-between;
+  gap: 0.7em;
+  padding-top: 1vh;
+  border-top: 1px solid #5fb9e35c;
+  font-size: clamp(14px, min(2.5vh, 1.55vw), 36px);
+  font-weight: 550;
+  text-shadow: 0 0 0.7em #010811;
+  opacity: 0;
+}
+
+[data-theme='lab'].lab-film .film-legend {
+  display: flex;
+}
+
+.film-key {
+  display: inline-block;
+  vertical-align: 0.04em;
+  margin-right: 0.29em;
+  color: #75d9ff;
+}
+
+.film-key.molecule {
+  width: 1.02em;
+  height: 0.44em;
+  background:
+    radial-gradient(circle at 0.22em 50%, currentColor 0.20em, transparent 0.22em),
+    radial-gradient(circle at calc(100% - 0.22em) 50%, currentColor 0.20em, transparent 0.22em),
+    linear-gradient(currentColor, currentColor) center / 60% 0.11em no-repeat;
+}
+
+.film-key.oxygen {
+  color: #ff8a7a;
+}
+
+.film-key.moisture {
+  width: 0.49em;
+  height: 0.49em;
+  margin-left: 0.13em;
+  border-radius: 0 65% 65%;
+  background: #d5f0ff;
+  transform: rotate(45deg);
+}

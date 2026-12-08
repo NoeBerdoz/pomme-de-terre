@@ -1,0 +1,167 @@
+/* ---------------------------------------------------------------- step 14: one page per beat
+   The world writes the current beat id into #overlay[data-act5] and the pages that are not
+   current fade out (their inner .sheet, which the overlay does not animate). */
+
+#overlay[data-theme='intimate'] .step-14 {
+  display: grid;
+  width: 41vw;
+  max-width: 41vw;
+}
+
+#overlay[data-theme='intimate'] .step-14 .page {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+#overlay[data-theme='intimate'] .step-14 .sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.9vh;
+  transition: opacity 0.55s ease, filter 0.55s ease;
+}
+
+#overlay[data-theme='intimate']:not([data-act5='s14-top']) .step-14 .top .sheet,
+#overlay[data-theme='intimate']:not([data-act5='s14-fill']) .step-14 .fill .sheet,
+#overlay[data-theme='intimate']:not([data-act5='s14-agenda']) .step-14 .agenda .sheet,
+#overlay[data-theme='intimate']:not([data-act5='s14-choc']) .step-14 .choc .sheet {
+  opacity: 0;
+  filter: blur(6px);
+}
+
+#overlay[data-theme='intimate'] .step-14 ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2.3vh;
+}
+
+#overlay[data-theme='intimate'] .step-14 li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35vh;
+  font-family: var(--sans);
+}
+
+#overlay[data-theme='intimate'] .step-14 li b {
+  font-family: var(--serif);
+  font-weight: 520;
+  font-size: 1.08em;
+  color: var(--accent);
+}
+
+#overlay[data-theme='intimate'] .step-14 .dim {
+  opacity: 0.86;
+  font-size: var(--fs-small);
+  line-height: 1.3;
+}
+
+#overlay[data-theme='intimate'] .step-14 h2 {
+  font-size: calc(var(--fs-h2) * 0.86);
+  text-wrap: balance;
+}
+
+/* 14.1 still speaks like the lab it comes from: cold, clinical sans, cyan keywords. */
+#overlay[data-theme='intimate'] .step-14 .top h2 {
+  font-family: var(--sans);
+  font-weight: 300;
+  letter-spacing: -0.02em;
+  font-size: calc(var(--fs-h2) * 0.82);
+  color: #eaf7ff;
+}
+
+#overlay[data-theme='intimate'] .step-14 .top li {
+  color: #eaf7ff;
+}
+
+#overlay[data-theme='intimate'] .step-14 .top li b {
+  font-family: var(--sans);
+  font-weight: 620;
+  font-size: 1em;
+  color: #9be2ff;
+}
+
+/* 14.2: the first title gives way to the second when the bag is full to the brim
+   (the world sets data-act5-full from the timeline, so ← and jumps land on the right one). */
+#overlay[data-theme='intimate'] .step-14 .swap {
+  display: grid;
+  justify-items: end;
+}
+
+#overlay[data-theme='intimate'] .step-14 .swap > h2 {
+  grid-area: 1 / 1;
+}
+
+#overlay[data-theme='intimate'] .step-14 .swap .first > span {
+  display: inline-block;
+  transition: opacity 0.5s ease, filter 0.5s ease;
+}
+
+#overlay[data-theme='intimate'][data-act5-full] .step-14 .swap .first > span {
+  opacity: 0;
+  filter: blur(6px);
+}
+
+#overlay[data-theme='intimate'][data-act5-snap] .step-14 .swap .first > span {
+  transition: none;
+}
+
+#overlay[data-theme='intimate'] .step-14 .choc h2 {
+  color: var(--accent);
+}
+
+#overlay[data-theme='intimate'] .step-16 {
+  max-width: 39vw;
+  gap: 1.9vh;
+}
+
+#overlay[data-theme='intimate'] .step-16 .giant {
+  font-size: clamp(54px, 16vw, 21vh);
+  letter-spacing: -0.06em;
+  white-space: nowrap;
+  margin-bottom: 1.2vh;
+}
+
+#overlay[data-theme='intimate'] .step-16 .source {
+  max-width: 35vw;
+  font-size: clamp(14px, 1.9vh, 31px);
+}
+
+#overlay[data-theme='intimate'] .step-17 {
+  width: 37vw;
+  max-width: 37vw;
+}
+
+#overlay[data-theme='intimate'] .step-17 .rules .dim {
+  opacity: 0.94;
+  font-size: clamp(16px, 2.95vh, 48px);
+}
+
+#overlay[data-theme='intimate'] .step-18 {
+  justify-content: flex-start;
+  padding-top: 17vh;
+  gap: 1.6vh;
+}
+
+#overlay[data-theme='intimate'] .step-18 .final {
+  max-width: 79vw;
+  font-size: clamp(24px, 5.7vh, 100px);
+  text-wrap: balance;
+}
+
+#overlay[data-theme='intimate'] .step-18 .sub {
+  font-style: italic;
+}
+
+@media (max-aspect-ratio: 1/1) {
+  #overlay[data-theme='intimate'] .step-16,
+  #overlay[data-theme='intimate'] .step-17 {
+    width: min(70vw, 32em);
+    max-width: none;
+    top: 13vh;
+    transform: none;
+  }
+
+  #overlay[data-theme='intimate'] .step-16 .source {
+    max-width: none;
+  }
+}

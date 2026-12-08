@@ -1,0 +1,46 @@
+/* Step-specific framing of the text in the studio world. The text blocks themselves are styled
+   in src/styles/overlay.css (theme 'studio'). */
+
+/* anchored at the top, so the logo stays put while the timeline grows */
+#overlay[data-theme='studio'] .step-6 {
+  left: 6.2vw;
+  top: 11vh;
+  transform: none;
+  width: min(37vw, 68vh);
+  max-width: none;
+  gap: 2.6vh;
+}
+
+#overlay[data-theme='studio'] .step-6::before {
+  inset: -50vh -9vw -50vh -6.2vw;
+  width: auto;
+  background: linear-gradient(90deg, rgba(19, 3, 4, .9) 22%, rgba(19, 3, 4, .68) 64%, transparent);
+}
+
+#overlay[data-theme='studio'] .step-6 .brand .logo {
+  width: 14vh;
+  height: 14vh;
+}
+
+#stage[data-studio-beat='s8-fry'] ~ #overlay .step-8 .callout,
+#stage[data-studio-beat='s8-season'] ~ #overlay .step-8 .callout,
+#stage[data-studio-beat='s8-bag'] ~ #overlay .step-8 .callout {
+  display: none;
+}
+
+#overlay[data-theme='studio'] .step-9 {
+  bottom: 5.4vh;
+  gap: 1.5vh;
+}
+
+#overlay[data-theme='studio'] .step-9::before {
+  height: 34vh;
+  background: linear-gradient(to top, rgba(22, 5, 3, .8), transparent);
+}
+
+#overlay[data-theme='studio'] .step-9 .product {
+  font-size: clamp(40px, min(9.8vh, 9vw), 163px);
+  font-weight: 790;
+  letter-spacing: -.03em;
+  word-spacing: .08em;
+}

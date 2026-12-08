@@ -1,0 +1,1038 @@
+@import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/fraunces/full-italic.css';
+@import '@fontsource-variable/inter-tight/index.css';
+@import '@fontsource-variable/jetbrains-mono/index.css';
+@import '@fontsource/special-elite/400.css';
+
+/* ------------------------------------------------------------------ base */
+:root {
+  --serif: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Inter Tight Variable', 'Helvetica Neue', Arial, sans-serif;
+  --mono: 'JetBrains Mono Variable', Menlo, monospace;
+  --type: 'Special Elite', 'Courier New', monospace;
+
+  /*
+   * Sizes for a living-room TV seen from 3–4 m. Everything is in vh so 1600 × 900 and
+   * 1920 × 1080 lay out the same. Running text never goes below ~2.2 vh.
+   */
+  --fs-hero: clamp(48px, 11.5vh, 200px);
+  --fs-h2: clamp(30px, 6.2vh, 110px);
+  --fs-title: clamp(28px, 5.3vh, 96px); /* the slide's idea, a sentence */
+  --fs-big: clamp(40px, 13vh, 230px);
+  --fs-giant: clamp(60px, 24vh, 400px);
+  --fs-body: clamp(18px, 3.5vh, 60px);
+  --fs-kw: clamp(20px, 3.6vh, 64px); /* keyword or figure: read by the room */
+  --fs-ctx: clamp(16px, 2.65vh, 46px); /* context line: read by the presenter */
+  --fs-ctx-col: clamp(15px, 2.4vh, 42px); /* context line in a narrow column */
+  --fs-eyebrow: clamp(14px, 2.15vh, 38px); /* year, season, small label */
+  --fs-note: clamp(15px, 2.45vh, 42px);
+  --fs-small: clamp(14px, 2.4vh, 40px);
+  --fs-tiny: clamp(12px, 1.9vh, 32px);
+
+  --ink: #f6efe1;
+  --accent: #e9b95b;
+  --kw-ink: var(--ink);
+  --ctx-ink: var(--ink);
+  --ctx-alpha: 0.9;
+  --dim: 0.72;
+  --scrim: rgba(8, 6, 4, 0.55);
+  --scrim-strong: rgba(8, 6, 4, 0.78);
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+  cursor: default;
+}
+body.hide-cursor,
+body.hide-cursor * {
+  cursor: none;
+}
+
+#stage {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  display: block;
+}
+
+#overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: var(--fs-body);
+  line-height: 1.25;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-kerning: normal;
+  font-feature-settings: 'kern', 'liga', 'calt';
+  font-variation-settings: 'WONK' 0;
+  interpolate-size: allow-keywords;
+}
+
+:where(#overlay *) {
+  margin: 0;
+  padding: 0;
+}
+
+#overlay b,
+#overlay strong {
+  font-weight: 650;
+}
+#overlay .dim {
+  opacity: var(--dim);
+  font-weight: 400;
+}
+#overlay .soft {
+  font-weight: 400;
+  opacity: 0.75;
+}
+#overlay .nw {
+  white-space: nowrap;
+}
+#overlay ul,
+#overlay ol {
+  list-style: none;
+}
+#overlay sup {
+  font-size: 0.62em;
+  line-height: 0;
+  vertical-align: 0.55em;
+}
+
+/* ------------------------------------------------------------------ blocks & layouts */
+.block {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vh;
+  text-shadow: 0 0.2vh 2.4vh rgba(0, 0, 0, 0.55);
+}
+/* soft breathing zone behind text, never a box */
+.block::before {
+  content: '';
+  position: absolute;
+  inset: -14vh -16vw;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--scrim), transparent);
+  pointer-events: none;
+}
+
+.layout-title {
+  inset: 0;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 13vh;
+  text-align: center;
+}
+.layout-title::before {
+  inset: auto 0 0 0;
+  height: 60vh;
+  background: linear-gradient(to top, var(--scrim), transparent);
+}
+.layout-left {
+  left: 7vw;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 44vw;
+}
+.layout-right {
+  right: 7vw;
+  top: 50%;
+  transform: translateY(-50%);
+  max-width: 42vw;
+  text-align: right;
+  align-items: flex-end;
+}
+/* Side columns carry more text now: a side light falls off behind them instead of a halo. */
+.layout-left::before,
+.layout-right::before {
+  inset: -60vh auto -60vh -7vw;
+  width: calc(100% + 7vw + 16vw);
+  background: linear-gradient(90deg, var(--scrim-strong), var(--scrim) 55%, transparent);
+}
+.layout-right::before {
+  inset: -60vh -7vw -60vh auto;
+  background: linear-gradient(270deg, var(--scrim-strong), var(--scrim) 55%, transparent);
+}
+.layout-top {
+  left: 0;
+  right: 0;
+  top: 6vh;
+  align-items: center;
+  text-align: center;
+}
+.layout-top::before {
+  inset: -6vh 0 auto 0;
+  height: 46vh;
+  background: linear-gradient(to bottom, var(--scrim-strong), var(--scrim) 45%, transparent);
+}
+.layout-bottom {
+  left: 0;
+  right: 0;
+  bottom: 8vh;
+  align-items: center;
+  text-align: center;
+}
+.layout-bottom::before {
+  inset: auto 0 -8vh 0;
+  height: 46vh;
+  background: linear-gradient(to top, var(--scrim), transparent);
+}
+.layout-center {
+  inset: 0;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.layout-hud {
+  inset: 0;
+}
+.layout-hud::before {
+  display: none;
+}
+
+h1,
+h2 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.02;
+}
+h2 {
+  font-size: var(--fs-h2);
+  margin-bottom: 1vh;
+}
+.kicker {
+  font-size: var(--fs-eyebrow);
+  letter-spacing: 0.42em;
+  text-transform: uppercase;
+  opacity: 0.8;
+}
+.sub {
+  font-size: var(--fs-body);
+  opacity: 0.88;
+}
+.source {
+  font-size: clamp(13px, 2.1vh, 34px);
+  letter-spacing: 0.04em;
+  opacity: 0.7;
+}
+.source.credit {
+  font-size: clamp(11px, 1.45vh, 24px);
+  letter-spacing: 0.02em;
+  opacity: 0.45;
+  margin-top: 1.2em;
+}
+.line.strong,
+.quote.strong {
+  font-weight: 650;
+}
+.num {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5em;
+  height: 1.5em;
+  margin-right: 0.5em;
+  border-radius: 50%;
+  font-size: 0.6em;
+  font-weight: 700;
+  vertical-align: 0.2em;
+  border: max(1px, 0.14vh) solid currentColor;
+  opacity: 0.9;
+}
+
+/* ------------------------------------------------------------------ the text system
+ * .title     the slide's idea, a sentence
+ * .kw        one idea: <b> keyword (room) + .ctx context line (presenter), optional .eyebrow
+ * .kws       a stack of .kw          .stages  a row of numbered .kw columns
+ * .kpis      figure tiles            .note    one quieter closing line
+ */
+#overlay .title {
+  font-size: var(--fs-title);
+  margin-bottom: 0.6vh;
+  text-wrap: balance;
+}
+.kws {
+  display: flex;
+  flex-direction: column;
+  gap: 2.3vh;
+}
+.kw {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45vh;
+  transition: opacity 0.6s;
+}
+.kw > b {
+  font-size: var(--fs-kw);
+  font-weight: 650;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+  color: var(--kw-ink);
+  text-wrap: balance;
+  transition: color 0.5s, opacity 0.5s;
+}
+.kw .ctx {
+  display: block;
+  font-family: var(--sans);
+  font-size: var(--fs-ctx);
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ctx-ink);
+  opacity: var(--ctx-alpha);
+  text-wrap: pretty;
+  overflow: clip;
+  overflow-clip-margin: 0.6em;
+  transition: height 0.7s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.45s;
+}
+.kw .ctx strong {
+  color: var(--accent);
+}
+.eyebrow {
+  display: block;
+  font-family: var(--sans);
+  font-size: var(--fs-eyebrow);
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+.note {
+  font-size: var(--fs-note);
+  opacity: 0.82;
+  text-wrap: balance;
+}
+
+/* right-aligned lines leave no widow */
+.layout-right .kw .ctx {
+  text-wrap: balance;
+}
+
+/* Once its beat is past, an idea folds to its keyword: the presenter already said it. */
+.kw.is-past:not(.keep) .ctx {
+  height: 0;
+  opacity: 0;
+}
+.kws .kw.is-past:not(.keep) > b,
+.stages .kw.is-past > b,
+.cols .kw.is-past > b {
+  opacity: 0.66;
+}
+#overlay .drop.is-past {
+  display: none;
+}
+
+/* Numbered stages: a row of columns over the top of the frame, a hairline above each. */
+.stages {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 2vw;
+  width: 88vw;
+  text-align: left;
+  margin-top: 0.6vh;
+}
+.stages .kw {
+  padding-top: 1.1vh;
+  border-top: max(1px, 0.16vh) solid rgba(255, 255, 255, 0.28);
+  transition: border-color 0.5s;
+}
+.stages .kw > b {
+  font-size: calc(var(--fs-kw) * 0.94);
+  letter-spacing: 0;
+  text-wrap: balance;
+}
+.stages .kw .ctx {
+  font-size: var(--fs-ctx-col);
+}
+.stages .kw.is-current {
+  border-top-color: var(--accent);
+}
+.stages .kw.is-current > b {
+  color: var(--accent);
+}
+.stages .num {
+  color: var(--accent);
+}
+
+/* ------------------------------------------------------------------ progress & chapter tag */
+.progress {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.06);
+}
+.progress i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  opacity: 0.75;
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1), background 1s;
+}
+.chapter-tag {
+  position: fixed;
+  left: 3vw;
+  top: 2.8vh;
+  font-family: var(--sans);
+  font-size: clamp(13px, 2vh, 34px);
+  font-weight: 550;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0.62;
+  text-shadow: 0 0.1vh 1vh rgba(0, 0, 0, 0.9), 0 0 0.4vh rgba(0, 0, 0, 0.9);
+  transition: opacity 1s;
+  z-index: 2;
+}
+#overlay[data-chapter='5'] .chapter-tag,
+#overlay[data-chapter='-1'] .chapter-tag {
+  opacity: 0;
+}
+
+/* ------------------------------------------------------------------ diorama (golden hour, naturalist) */
+#overlay[data-theme='diorama'] {
+  --ink: #f8efdc;
+  --accent: #eab65a;
+  --ctx-ink: #f3e6cd;
+  --scrim: rgba(14, 9, 3, 0.6);
+  --scrim-strong: rgba(14, 9, 3, 0.8);
+  font-family: var(--serif);
+}
+[data-theme='diorama'] .hero {
+  font-family: var(--serif);
+  font-size: var(--fs-hero);
+  font-weight: 340;
+  font-variation-settings: 'opsz' 144, 'SOFT' 50, 'WONK' 0;
+  letter-spacing: -0.015em;
+}
+[data-theme='diorama'] .hero-2 {
+  display: block;
+  margin-top: 0.12em;
+  font-size: 0.44em;
+  font-style: italic;
+  font-weight: 330;
+  letter-spacing: 0;
+  color: var(--accent);
+}
+[data-theme='diorama'] .sub {
+  font-style: italic;
+  font-weight: 350;
+}
+#overlay[data-theme='diorama'] .title {
+  font-family: var(--serif);
+  font-weight: 420;
+  font-variation-settings: 'opsz' 96, 'WONK' 0;
+}
+[data-theme='diorama'] .kw > b {
+  font-family: var(--sans);
+}
+[data-theme='diorama'] .note {
+  font-style: italic;
+  font-weight: 380;
+}
+/* step 2's note is its punchline: context size, full strength */
+#overlay[data-theme='diorama'] .step-2 .note {
+  font-size: var(--fs-ctx);
+  opacity: 0.95;
+  color: var(--accent);
+}
+[data-theme='diorama'] .big {
+  font-size: var(--fs-big);
+  font-weight: 380;
+  line-height: 0.95;
+  font-variation-settings: 'opsz' 144, 'WONK' 0;
+}
+[data-theme='diorama'] .big .unit {
+  font-size: 0.3em;
+  font-style: italic;
+  opacity: 0.85;
+}
+[data-theme='diorama'] .dishes {
+  font-size: var(--fs-kw);
+  font-style: italic;
+  color: var(--accent);
+}
+
+/* step 2: a bullet in front of each idea */
+[data-theme='diorama'] .step-2 .kws .kw {
+  position: relative;
+  padding-left: 1.3em;
+  font-size: var(--fs-kw);
+}
+[data-theme='diorama'] .step-2 .kws .kw::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.42em;
+  width: 0.36em;
+  height: 0.36em;
+  border-radius: 50%;
+  background: var(--accent);
+}
+#overlay[data-theme='diorama'] .step-2 {
+  max-width: 41vw;
+  gap: 2.4vh;
+}
+
+/* step 3: title + five stage columns over the soil cut */
+#overlay[data-theme='diorama'] .step-3 {
+  top: 4.6vh;
+  gap: 1.2vh;
+}
+#overlay[data-theme='diorama'] .block.step-3::before {
+  height: 50vh;
+  background: linear-gradient(to bottom, rgba(14, 9, 3, 0.85), rgba(14, 9, 3, 0.62) 55%, transparent);
+}
+#overlay[data-theme='diorama'] .step-3 .title {
+  font-size: calc(var(--fs-title) * 0.92);
+}
+
+/* step 5: the figure, then two ideas, then the dishes */
+#overlay[data-theme='diorama'] .step-5 {
+  gap: 2.2vh;
+}
+[data-theme='diorama'] .step-5 .figure {
+  align-items: flex-end;
+  gap: 1.6vh;
+}
+[data-theme='diorama'] .step-5 .figure .ctx {
+  font-size: var(--fs-ctx);
+}
+
+/* ------------------------------------------------------------------ wahlen (1940 newsreel) */
+#overlay[data-theme='wahlen'] {
+  --ink: #efe3c6;
+  --accent: #c9b27c;
+  --scrim: rgba(10, 8, 4, 0.75);
+  font-family: var(--type);
+}
+[data-theme='wahlen'] .block {
+  display: grid;
+  justify-items: center;
+}
+[data-theme='wahlen'] .archive {
+  grid-area: 1 / 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
+  padding: 2vh 4vw;
+  border-top: 0.3vh double var(--accent);
+  border-bottom: 0.3vh double var(--accent);
+  max-width: 80vw;
+}
+[data-theme='wahlen'] .archive .year {
+  font-size: calc(var(--fs-h2) * 0.82);
+  letter-spacing: 0.06em;
+}
+#overlay[data-theme='wahlen'] .archive .lead {
+  font-family: var(--serif);
+  font-size: var(--fs-kw);
+  font-weight: 420;
+  font-style: italic;
+  font-variation-settings: 'opsz' 72, 'WONK' 0;
+}
+#overlay[data-theme='wahlen'] .archive .ctx {
+  font-family: var(--serif);
+  font-size: var(--fs-ctx);
+  font-weight: 380;
+  opacity: 0.92;
+  max-width: 66vw;
+  text-wrap: balance;
+}
+
+/* step 4: the card sits lower and tighter, with a deeper dark band under it, so the title stays
+   clear of the bright print */
+#overlay[data-theme='wahlen'] .block.step-4 {
+  bottom: 3.2vh;
+}
+#overlay[data-theme='wahlen'] .step-4 .archive {
+  gap: 0.7vh;
+  padding: 1.4vh 3vw;
+}
+#overlay[data-theme='wahlen'] .step-4 .archive .ctx {
+  max-width: 76vw;
+}
+#overlay[data-theme='wahlen'] .block.step-4::before {
+  height: 40vh;
+  background: linear-gradient(to top, rgba(14, 9, 4, 0.98) 18%, rgba(14, 9, 4, 0.8) 58%, transparent);
+}
+
+/* ------------------------------------------------------------------ studio (Zweifel product film) */
+#overlay[data-theme='studio'] {
+  --ink: #fff8ee;
+  --accent: #d91e18;
+  --gold: #f2b134;
+  --ctx-ink: #ffeede;
+  --scrim: rgba(12, 4, 2, 0.6);
+  --scrim-strong: rgba(14, 4, 3, 0.82);
+  font-family: var(--sans);
+}
+[data-theme='studio'] .kw .ctx strong {
+  color: var(--gold);
+}
+[data-theme='studio'] .eyebrow,
+[data-theme='studio'] .stages .num {
+  color: var(--gold);
+}
+[data-theme='studio'] .stages .kw.is-current {
+  border-top-color: var(--gold);
+}
+[data-theme='studio'] .stages .kw.is-current > b {
+  color: var(--gold);
+}
+#overlay[data-theme='studio'] .title {
+  font-weight: 680;
+  letter-spacing: -0.012em;
+}
+[data-theme='studio'] .brand .logo {
+  display: inline-block;
+  width: 22vh;
+  height: 22vh;
+  background: url('/brand/zweifel-logo.svg') center / contain no-repeat;
+  color: transparent;
+  text-shadow: none;
+  filter: drop-shadow(0 1vh 3vh rgba(0, 0, 0, 0.45));
+}
+
+/* step 6: timeline entries on a rail, the year above each */
+[data-theme='studio'] .entries {
+  gap: 2.4vh;
+  padding-left: 1.5vw;
+  border-left: 1px solid rgba(255, 182, 120, 0.46);
+}
+[data-theme='studio'] .entries .eyebrow {
+  font-size: calc(var(--fs-eyebrow) * 1.12);
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  font-variant-numeric: tabular-nums;
+}
+[data-theme='studio'] .entries .kw.is-past .eyebrow {
+  opacity: 0.6;
+}
+[data-theme='studio'] .entries .kw.is-current .eyebrow {
+  color: #ffd18a;
+}
+
+/* step 7: locator column top-left, KPI tiles along the bottom */
+[data-theme='studio'] .locator {
+  position: absolute;
+  left: 6.2vw;
+  top: 9vh;
+  width: 28vw;
+  gap: 2.4vh;
+}
+[data-theme='studio'] .locator::before {
+  content: '';
+  position: absolute;
+  inset: -12vh -8vw -10vh -6.2vw;
+  z-index: -1;
+  background: radial-gradient(ellipse at 30% 40%, rgba(15, 5, 4, 0.78), transparent 70%);
+}
+[data-theme='studio'] .locator .kw > b {
+  font-size: calc(var(--fs-kw) * 1.12);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+[data-theme='studio'] .kpis {
+  position: absolute;
+  left: 6.2vw;
+  right: 6.2vw;
+  bottom: 6vh;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 3.2vh 3vw;
+  align-items: start;
+}
+[data-theme='studio'] .kpis::before {
+  content: '';
+  position: absolute;
+  inset: -8vh -6.2vw -6vh;
+  z-index: -1;
+  background: linear-gradient(0deg, rgba(15, 7, 8, 0.93), rgba(15, 7, 8, 0.8) 62%, transparent);
+}
+[data-theme='studio'] .kpi {
+  gap: 0.5vh;
+  border-left: 0.4vh solid var(--accent);
+  padding-left: 1.1vw;
+}
+[data-theme='studio'] .kpi > b {
+  font-size: calc(var(--fs-kw) * 1.22);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.02;
+  white-space: nowrap;
+}
+[data-theme='studio'] .kpi .ctx {
+  font-size: var(--fs-ctx-col);
+}
+
+/* step 8: stage columns at the top, the 1 mm callout at the bottom */
+#overlay[data-theme='studio'] .step-8 {
+  top: 4.8vh;
+  gap: 1vh;
+}
+#overlay[data-theme='studio'] .step-8 .stages {
+  width: 92vw;
+  gap: 0 1.6vw;
+}
+#overlay[data-theme='studio'] .step-8 .stages .kw > b {
+  font-size: calc(var(--fs-kw) * 0.84);
+  white-space: nowrap;
+}
+[data-theme='studio'] .callout {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 5.5vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6vh;
+  text-align: center;
+}
+[data-theme='studio'] .callout .fig {
+  font-size: clamp(56px, 17vh, 310px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  word-spacing: 0.12em;
+  line-height: 0.9;
+  text-shadow: 0 0.3vh 4vh #14151d;
+}
+[data-theme='studio'] .callout .ctx {
+  font-size: var(--fs-kw);
+  font-weight: 500;
+  font-style: italic;
+  color: var(--gold);
+  opacity: 1;
+}
+
+/* step 9: the product name, its line, the turn */
+[data-theme='studio'] .product {
+  font-size: var(--fs-hero);
+  font-weight: 850;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+[data-theme='studio'] .sub {
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+[data-theme='studio'] .step-9 .note {
+  font-size: calc(var(--fs-kw) * 0.9);
+  font-weight: 550;
+  color: #ffd18a;
+  opacity: 1;
+  text-shadow: 0 0.2vh 1.6vh rgba(0, 0, 0, 0.8);
+}
+
+/* ------------------------------------------------------------------ forensic (noir & neon HUD) */
+#overlay[data-theme='forensic'] {
+  --ink: #d9f9ff;
+  --accent: #34e0f0;
+  --alert: #ff2e2e;
+  --kw-ink: #ffffff;
+  --ctx-ink: #d4f4fa;
+  --scrim: rgba(0, 0, 0, 0.6);
+  font-family: var(--mono);
+  text-transform: none;
+}
+[data-theme='forensic'] .block {
+  text-shadow: 0 0 1.2vh rgba(52, 224, 240, 0.3), 0 0.2vh 1.6vh #000;
+}
+[data-theme='forensic'] .case {
+  position: absolute;
+  left: 5vw;
+  top: 7vh;
+  font-family: var(--mono);
+  font-size: clamp(24px, 4.3vh, 78px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--alert);
+  text-shadow: 0 0 2vh rgba(255, 46, 46, 0.6);
+}
+[data-theme='forensic'] .hud-col {
+  position: absolute;
+  left: 53vw;
+  right: 6vw;
+  top: 22vh;
+}
+[data-theme='forensic'] .hud-col::before {
+  content: '';
+  position: absolute;
+  inset: -10vh -6vw -10vh -5vw;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(0, 4, 8, 0.7), transparent);
+}
+[data-theme='forensic'] .scan,
+[data-theme='forensic'] .verdict {
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+}
+[data-theme='forensic'] .status {
+  font-size: var(--fs-eyebrow);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+[data-theme='forensic'] .status {
+  position: relative;
+}
+/* the blinking dot hangs in the margin, so the status lines up with the text under it */
+[data-theme='forensic'] .status::before {
+  content: '●';
+  position: absolute;
+  right: 100%;
+  padding-right: 0.6em;
+  color: var(--alert);
+  animation: blink 1s steps(2) infinite;
+}
+[data-theme='forensic'] .kw > b {
+  font-family: var(--mono);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+[data-theme='forensic'] .giant {
+  font-size: var(--fs-giant);
+  font-weight: 800;
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+}
+[data-theme='forensic'] .alert {
+  color: var(--alert);
+  text-shadow: 0 0 4vh rgba(255, 46, 46, 0.55);
+}
+[data-theme='forensic'] .verdict .lead {
+  font-family: var(--sans);
+  font-size: var(--fs-kw);
+  font-weight: 600;
+  line-height: 1.15;
+  color: #fff;
+  margin-bottom: 1vh;
+  text-wrap: balance;
+}
+[data-theme='forensic'] .quote {
+  font-family: var(--sans);
+  font-size: var(--fs-ctx);
+  line-height: 1.3;
+  color: #fff;
+}
+[data-theme='forensic'] .quote .soft {
+  display: block;
+  opacity: 0.78;
+}
+[data-theme='forensic'] .evidence {
+  font-size: clamp(24px, 4.4vh, 80px);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  padding: 2.2vh 3vw;
+  border: 0.4vh solid var(--alert);
+  color: var(--alert);
+  text-shadow: 0 0 2vh rgba(255, 46, 46, 0.5);
+  box-shadow: 0 0 4vh rgba(255, 46, 46, 0.25), inset 0 0 4vh rgba(255, 46, 46, 0.15);
+  background: rgba(0, 0, 0, 0.45);
+}
+[data-theme='forensic'] .step-11 .sub {
+  font-family: var(--sans);
+  margin-top: 1.4vh;
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ lab (nitrogen microscopy) */
+#overlay[data-theme='lab'] {
+  --ink: #eaf7ff;
+  --accent: #38bdf8;
+  --kw-ink: #a9e6ff;
+  --ctx-ink: #e4f4ff;
+  --scrim: rgba(2, 10, 20, 0.6);
+  --scrim-strong: rgba(2, 10, 20, 0.8);
+  font-family: var(--sans);
+}
+#overlay[data-theme='lab'] .title {
+  font-weight: 340;
+  letter-spacing: -0.02em;
+  color: #fff;
+}
+
+/* step 12: title, three ideas side by side, a label under each test bay */
+#overlay[data-theme='lab'] .step-12 {
+  top: 6.4vh;
+  gap: 1.4vh;
+}
+#overlay[data-theme='lab'] .step-12 .title {
+  font-size: calc(var(--fs-title) * 0.9);
+}
+[data-theme='lab'] .cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0 3vw;
+  width: 86vw;
+  text-align: left;
+}
+[data-theme='lab'] .cols .kw > b {
+  font-size: calc(var(--fs-kw) * 0.9);
+}
+[data-theme='lab'] .cols .kw .ctx {
+  font-size: var(--fs-ctx-col);
+}
+#overlay[data-theme='lab'] .step-12 .note {
+  font-size: var(--fs-ctx);
+  opacity: 0.92;
+}
+#overlay[data-theme='lab'] .step-12 .note b {
+  color: var(--kw-ink);
+}
+[data-theme='lab'] .bays {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 2.6vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  text-align: center;
+  text-shadow: 0 0 1.1vh #070e16, 0 0.2vh 1.6vh #000;
+}
+[data-theme='lab'] .bays .kw {
+  align-items: center;
+}
+[data-theme='lab'] .bays .kw > b {
+  font-family: var(--mono);
+  font-weight: 650;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+[data-theme='lab'] .bays .bad > b {
+  color: #ff8a7a;
+}
+[data-theme='lab'] .bays .good > b {
+  color: #5fd2ff;
+}
+
+/* step 13: right column */
+#overlay[data-theme='lab'] .step-13 .kws {
+  gap: 2vh;
+}
+
+/* ------------------------------------------------------------------ intimate (A24 / poetic) */
+#overlay[data-theme='intimate'] {
+  --ink: #f3ece0;
+  --accent: #f2c879;
+  --cyan: #8fd8f0;
+  --kw-ink: var(--accent);
+  --ctx-ink: #f3ece0;
+  --scrim: rgba(4, 6, 12, 0.55);
+  --scrim-strong: rgba(4, 6, 12, 0.75);
+  font-family: var(--serif);
+}
+[data-theme='intimate'] .block {
+  text-shadow: 0 0 3vh rgba(0, 0, 0, 0.7);
+}
+[data-theme='intimate'] .versus {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 14vh;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  font-family: var(--sans);
+  font-size: var(--fs-small);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+[data-theme='intimate'] .quote {
+  font-size: calc(var(--fs-h2) * 0.95);
+  font-weight: 330;
+  font-style: italic;
+  font-variation-settings: 'opsz' 96, 'SOFT' 80, 'WONK' 0;
+  line-height: 1.1;
+}
+[data-theme='intimate'] .quote.strong {
+  font-style: normal;
+  font-weight: 560;
+  color: var(--accent);
+  margin-top: 1vh;
+}
+[data-theme='intimate'] .pair {
+  font-size: calc(var(--fs-h2) * 0.72);
+  font-weight: 360;
+}
+[data-theme='intimate'] .pair b {
+  font-weight: 560;
+  color: var(--accent);
+}
+[data-theme='intimate'] .giant {
+  font-size: var(--fs-giant);
+  font-weight: 300;
+  line-height: 0.9;
+  color: var(--accent);
+  font-variation-settings: 'opsz' 144, 'WONK' 0;
+}
+[data-theme='intimate'] .line {
+  font-family: var(--sans);
+  font-weight: 400;
+}
+[data-theme='intimate'] .source {
+  font-family: var(--sans);
+}
+#overlay[data-theme='intimate'] .title {
+  font-weight: 380;
+  font-variation-settings: 'opsz' 96, 'WONK' 0;
+}
+[data-theme='intimate'] .kw > b {
+  font-family: var(--serif);
+  font-weight: 520;
+  font-variation-settings: 'opsz' 72, 'WONK' 0;
+}
+#overlay[data-theme='intimate'] .step-17 .kws {
+  gap: 3vh;
+}
+#overlay[data-theme='intimate'] .step-17 .ctx {
+  text-wrap: balance;
+}
+[data-theme='intimate'] .final {
+  font-size: var(--fs-h2);
+  font-weight: 360;
+  font-variation-settings: 'opsz' 144, 'SOFT' 100, 'WONK' 0;
+  max-width: 70vw;
+  line-height: 1.12;
+}
+[data-theme='intimate'] .aside {
+  font-size: var(--fs-kw);
+  font-style: italic;
+  font-weight: 340;
+  opacity: 0.9;
+}
+[data-theme='intimate'] .step-18 .sub {
+  font-size: calc(var(--fs-body) * 1.15);
+  opacity: 1;
+  color: var(--accent);
+}
+
+/* step 16 keeps its words; its source line is set up to a readable size */
+#overlay[data-theme='intimate'] .block.step-16 .source {
+  font-size: clamp(15px, 2.3vh, 40px);
+  max-width: 38vw;
+}
+
+#overlay[data-theme='intimate'] .progress i {
+  opacity: 0.35;
+}

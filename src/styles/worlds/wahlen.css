@@ -1,0 +1,27 @@
+#overlay[data-theme='wahlen'] .step-4 {
+  --dim: 0.84;
+  bottom: 5vh;
+}
+
+#overlay[data-theme='wahlen'] .step-4::before {
+  inset: auto 0 -5vh 0;
+  height: 33vh;
+  background: linear-gradient(to top, rgba(14, 9, 4, 0.98) 12%, rgba(14, 9, 4, 0.72) 53%, transparent);
+}
+
+#overlay[data-theme='wahlen'] .step-4 .archive {
+  gap: 0.9vh;
+  padding: 1.7vh 3vw;
+  border-color: rgb(201 178 124 / 48%);
+}
+
+#overlay[data-theme='wahlen'] .step-4 .archive p {
+  font-size: calc(var(--fs-body) * 0.84);
+}
+
+/* The archive cards share one place: a newer card hides the older ones. */
+#overlay[data-theme='wahlen'] .step-4:has(.archive[data-b='1']:not([style*='visibility: hidden'])) .archive[data-b='0'],
+#overlay[data-theme='wahlen'] .step-4:has(.archive[data-b='2']:not([style*='visibility: hidden'])) .archive:not([data-b='2']) {
+  opacity: 0 !important;
+  visibility: hidden !important;
+}
